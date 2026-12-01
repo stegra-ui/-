@@ -198,7 +198,7 @@ const CLOSED_DATES = ['2027-01-28', '2027-01-29'];
 const DATE_MIN = '2026-11-29';
 const DATE_MAX = '2027-01-31';
 // 混雑が予想される日（選ぶと注意書きを表示する）
-const CROWDED_DATES = ['2026-11-29', '2026-12-05', '2026-12-06', '2026-12-13'];
+const CROWDED_DATES = ['2026-11-29', '2026-12-05', '2026-12-06'];
 // 16時～19時営業の日（カレンダーのマスに表示する。12/28は通常営業のため含めない）
 const SHORT_HOURS_DATES = ['2026-12-08', '2026-12-18', '2027-01-08', '2027-01-18'];
 
@@ -440,8 +440,16 @@ function isDateDisabled(dateStr) {
 
 function initCustomCalendar() {
   const min = parseDateStr(DATE_MIN);
-  calendarViewYear = min.y;
-  calendarViewMonth = min.m;
+  const max = parseDateStr(DATE_MAX);
+
+  // 実際の今日の月を最初に開く。選べる範囲より前・後の場合は、範囲の最初・最後の月にする
+  const now = new Date();
+  const monthIndex = (y, m) => y * 12 + m;
+  let view = { y: now.getFullYear(), m: now.getMonth() };
+  if (monthIndex(view.y, view.m) < monthIndex(min.y, min.m)) view = { y: min.y, m: min.m };
+  if (monthIndex(view.y, view.m) > monthIndex(max.y, max.m)) view = { y: max.y, m: max.m };
+  calendarViewYear = view.y;
+  calendarViewMonth = view.m;
   calendarSelectedDate = null;
 
   const dateDisplay = document.getElementById('dateDisplay');
