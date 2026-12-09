@@ -324,7 +324,7 @@ function renderCustomerForm() {
     };
 
     if (data.date && isDateDisabled(data.date)) {
-      messageEl.innerHTML = '<div class="message error">誠に申し訳ございませんが、選択された日付は休業日のため、希望日として選択することはできません。別の日付をご指定ください。</div>';
+      messageEl.innerHTML = '<div class="message error">誠に申し訳ございませんが、選択された日付はご予約いただけません。別の日付をご指定ください。</div>';
       submitBtn.disabled = false;
       submitBtn.textContent = '予約する';
       return;
@@ -433,8 +433,15 @@ function toDateStr(y, m, d) {
   return `${y}-${mm}-${dd}`;
 }
 
+// 今日の日付を 'YYYY-MM-DD' の形で返す（お客様の端末の日付）
+function getTodayStr() {
+  const now = new Date();
+  return toDateStr(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
 function isDateDisabled(dateStr) {
   if (dateStr < DATE_MIN || dateStr > DATE_MAX) return true;
+  if (dateStr < getTodayStr()) return true; // 過ぎた日は選択できない（今日は選べる）
   if (dateStr >= CLOSED_START && dateStr <= CLOSED_END) return true;
   if (CLOSED_DATES.includes(dateStr)) return true;
   return false;
