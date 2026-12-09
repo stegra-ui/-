@@ -318,7 +318,9 @@ function renderCustomerForm() {
       email: document.getElementById('email').value,
       graduation: document.getElementById('graduation').value,
       date: document.getElementById('date').value,
-      menu: document.getElementById('menu').value
+      menu: document.getElementById('menu').value,
+      // 2つ目の二次元コード（URLの末尾が ?from=b）から開いた場合は 'b' が入る
+      source: params.get('from') || ''
     };
 
     if (data.date && isDateDisabled(data.date)) {
